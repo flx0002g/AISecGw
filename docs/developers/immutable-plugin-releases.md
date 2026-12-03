@@ -1,10 +1,22 @@
-# Immutable Go/Rust plugin release operation
+# Immutable managed plugin release operation
 
-This procedure applies only to official Go extensions in
-`plugins/wasm-go/extensions/` and official Rust extensions in
-`plugins/wasm-rust/extensions/`. C++, AssemblyScript, Go examples, Rust
-examples, and explicitly unmanaged downstream defaults are not republished or
-rewritten by this path.
+This procedure applies to official Go extensions in
+`plugins/wasm-go/extensions/`, official Rust extensions in
+`plugins/wasm-rust/extensions/`, and the nine default C++ plugins: `basic-auth`,
+`bot-detect`, `custom-response`, `hmac-auth`, `jwt-auth`, `key-auth`,
+`key-rate-limit`, `oauth`, and `request-block`. These C++ plugins use the same
+managed prepare → validate → promote → snapshot chain as Go/Rust. AssemblyScript,
+Go examples, Rust examples, and explicitly unmanaged downstream defaults are not
+republished or rewritten by this path.
+
+Managed history comes from the preceding snapshot's `history[]`. The first
+managed C++ 2.0.1 snapshot imported reviewed candidate identity—version, digest,
+candidate reference, artifact source commit, and input hash—together with the
+reviewed legacy history. Those archived manifests and their hash-bound proof
+files remain available for generic read-only import validation; they are not an
+executable release mode. The temporary `cpp-hotfix` dispatch and its fixed 2.0.1
+comparison base are retired. This documents only the generic mechanism and that
+reviewed first import, not proof of any later C++ version.
 
 ## Required administrative cutover
 
@@ -156,8 +168,12 @@ repository source alone.
    plugin-server commit and snapshot. Its dry run checks out and tests that
    exact plugin-server source, binds the gateway version/path/plan/previous
    snapshot, and resolves candidate provenance before any image tooling or
-   registry write is enabled. Verify image platforms, labels, response content
-   hashes, and the snapshot hash before downstream dispatch.
+   registry write is enabled. The build also serves the snapshot-managed
+   `mcp-server` artifact at the legacy plugin-server paths
+   `mcp-server/1.0.0` and `mcp-server/2.0.0`, so WasmPlugin CRs created before
+   the snapshot layout keep resolving after an upgrade. Verify image platforms,
+   labels, response content hashes, and the snapshot hash before downstream
+   dispatch.
 7. Dispatch Console from the exact snapshot-carrying Higress commit, then merge
    its generated PR and wait for the Console chart containing that lock to be
    released. Only now create or update the normal #4019-style release PR from
